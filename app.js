@@ -194,8 +194,9 @@
     return link;
   }
 
-  function payButton(kind, href, label) {
+  function payButton(kind, href, label, item) {
     const cls = "btn btn-block pay-" + kind;
+    if (SHOP.checkoutUrl) return el("button", { class: cls, onclick: (e) => startCheckout(kind, [item], e.currentTarget) }, label);
     if (href) return el("a", { class: cls, href, target: "_blank", rel: "noopener" }, label);
     return el(
       "button",
@@ -235,7 +236,8 @@
 
   function checkout(p, choice, qty) {
     qty = qty || 1;
-    const notReady = !p.stripeLink && !p.paypalLink;
+    const notReady = !SHOP.checkoutUrl && !p.stripeLink && !p.paypalLink;
+    const item = { id: p.id, choice: choice || "", qty };
     const parts = [
       el(
         "div",
@@ -250,15 +252,17 @@
       el(
         "div",
         { class: "stack" },
-        payButton("stripe", p.stripeLink && stripeUrl(p, choice, qty), "Pay with card or Apple Pay"),
+        payButton("stripe", p.stripeLink && stripeUrl(p, choice, qty), "Pay with card or Apple Pay", item),
         el("div", { class: "or" }, "or"),
-        payButton("paypal", p.paypalLink && paypalUrl(p), el("span", { class: "pp" }, el("b", {}, "Pay"), "Pal"))
+        payButton("paypal", p.paypalLink && paypalUrl(p), el("span", { class: "pp" }, el("b", {}, "Pay"), "Pal"), item)
       ),
       el(
         "p",
         { class: "note" },
         notReady
           ? "Online checkout is being set up. For now, DM Edwin on Instagram with your order."
+          : SHOP.checkoutUrl
+          ? "Secure checkout. You'll add your shipping address there."
           : "Secure checkout. Set the quantity to " + qty + " at checkout if needed, add your shipping address, and Edwin will confirm your order."
       ),
       el(
@@ -309,14 +313,32 @@
     cart.map((l) => "• " + lineText(byId[l.id], l.choice, l.qty)).join("\n") +
     "\nSubtotal: " + money(subtotal());
 
-  function cartCheckout() {
-    // Paying for a mixed cart in one go needs a small checkout helper (not set up yet).
-    if (SHOP.cartCheckoutUrl) {
-      toast("Starting checkout…");
+  // Sends the items to the checkout helper (checkout-helper/worker.js), which
+  // works out the real total and returns a Stripe or PayPal checkout page.
+  async function startCheckout(provider, items, btn) {
+    if (!SHOP.checkoutUrl) {
+      toast("Checkout is being set up. DM @" + ig + " to order for now.");
       return;
     }
-    toast("Cart checkout is being set up. Use Send order on Instagram for now.");
+    const label = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = "Opening checkout…";
+    try {
+      const r = await fetch(SHOP.checkoutUrl.replace(/\/$/, "") + "/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider, items }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.url) throw new Error(d.error || "Checkout failed");
+      window.location.href = d.url;
+    } catch (e) {
+      toast(String(e.message || e));
+      btn.disabled = false;
+      btn.innerHTML = label;
+    }
   }
+  const cartItems = () => cart.map((l) => ({ id: l.id, choice: l.choice, qty: l.qty }));
 
   function openCart() {
     if (!cart.length) {
@@ -374,20 +396,39 @@
       el(
         "div",
         { class: "stack" },
-        el("button", { class: "btn btn-block pay-stripe", onclick: cartCheckout }, "Pay with card or Apple Pay"),
+        el("button", { class: "btn btn-block pay-stripe", onclick: (e) => startCheckout("stripe", cartItems(), e.currentTarget) }, "Pay with card or Apple Pay"),
         el("div", { class: "or" }, "or"),
-        el("button", { class: "btn btn-block pay-paypal", onclick: cartCheckout }, el("span", { class: "pp" }, el("b", {}, "Pay"), "Pal"))
+        el("button", { class: "btn btn-block pay-paypal", onclick: (e) => startCheckout("paypal", cartItems(), e.currentTarget) }, el("span", { class: "pp" }, el("b", {}, "Pay"), "Pal"))
       ),
-      el("p", { class: "note" }, "Online cart checkout is being set up. For now, copy your order and send it to Edwin on Instagram."),
+      el(
+        "p",
+        { class: "note" },
+        SHOP.checkoutUrl
+          ? "Secure checkout for your whole cart. You'll add your shipping address there."
+          : "Online checkout is being set up. For now, copy your order and send it to Edwin on Instagram."
+      ),
       el(
         "div",
         { class: "stack" },
-        copyBtn(cartText, "Copy order"),
+        !SHOP.checkoutUrl && copyBtn(cartText, "Copy order"),
         ig && el("a", { class: "btn btn-ghost btn-block", href: igUrl, target: "_blank", rel: "noopener" }, "Send order on Instagram")
       ),
     ]);
   }
   $("#cartBtn").addEventListener("click", openCart);
+
+  // Coming back from Stripe / PayPal checkout.
+  const order = new URLSearchParams(location.search).get("order");
+  if (order === "success") {
+    cart = [];
+    openModal("Thank you!", [
+      el("p", { class: "note" }, "Your order went through. Edwin will be in touch about delivery. Questions? DM @" + ig + " on Instagram."),
+      el("button", { class: "btn btn-light btn-block", onclick: closeModal }, "Keep shopping"),
+    ]);
+  } else if (order === "failed") {
+    toast("The payment didn't go through. Please try again.");
+  }
+  if (order) history.replaceState(null, "", location.pathname);
   saveCart();
 
   function closeModal() {

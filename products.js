@@ -21,6 +21,11 @@ window.SHOP = {
     "and Edwin will reach out to sort out delivery or pickup. Questions? " +
     "Send a DM on Instagram.",
   instagram: "edwindiazdoe",
+
+  // Web address of the checkout helper (see checkout-helper/README.md).
+  // Once set, the cart and Buy now go through Stripe / PayPal for the full total,
+  // and the per-item stripeLink / paypalLink below aren't needed.
+  checkoutUrl: "",
 };
 
 window.PRODUCTS = [
