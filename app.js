@@ -43,6 +43,25 @@
 
   // ---------- product cards ----------
   const selected = {}; // product id -> chosen size/scent
+  const qtys = {}; // product id -> quantity picked on the card
+  const MAX_QTY = 10;
+  const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+
+  function stepper(get, set, small) {
+    const val = el("span", { class: "qty-val", "aria-live": "polite" }, get());
+    const upd = (d) => {
+      const n = Math.min(MAX_QTY, Math.max(1, get() + d));
+      set(n);
+      val.textContent = n;
+    };
+    return el(
+      "div",
+      { class: "qty" + (small ? " qty-sm" : "") },
+      el("button", { class: "qty-btn", "aria-label": "Decrease quantity", onclick: () => upd(-1) }, "−"),
+      val,
+      el("button", { class: "qty-btn", "aria-label": "Increase quantity", onclick: () => upd(1) }, "+")
+    );
+  }
 
   function card(p) {
     const allSoldOut =
@@ -50,11 +69,13 @@
     const label = p.optionLabel || "Size";
     const isScent = p.sizes.some((s) => s.length > 4);
 
-    const buyBtn = el(
+    qtys[p.id] = 1;
+    const addBtn = el(
       "button",
       { class: "btn btn-light btn-block", disabled: allSoldOut },
-      allSoldOut ? "Sold out" : "Buy now"
+      allSoldOut ? "Sold out" : "Add to cart"
     );
+    const buyBtn = !allSoldOut && el("button", { class: "btn btn-ghost btn-block" }, "Buy now");
 
     let picker;
     if (isScent) {
@@ -92,14 +113,23 @@
       );
     }
 
-    buyBtn.addEventListener("click", () => {
+    const pick = () => {
       const choice = selected[p.id];
       if (p.sizes.length && !choice) {
         toast("Pick a " + label.toLowerCase() + " first");
-        return;
+        return null;
       }
-      checkout(p, choice);
+      return { choice: choice || "" };
+    };
+    addBtn.addEventListener("click", () => {
+      const r = pick();
+      if (r) addToCart(p.id, r.choice, qtys[p.id]);
     });
+    buyBtn &&
+      buyBtn.addEventListener("click", () => {
+        const r = pick();
+        if (r) checkout(p, r.choice, qtys[p.id]);
+      });
 
     const img = p.images && p.images[0];
     return el(
@@ -122,7 +152,9 @@
           : el("div", { class: "card-price tba" }, "Price coming soon"),
         p.sizes.length > 0 && el("div", { class: "opt-label" }, label),
         p.sizes.length > 0 && picker,
-        el("div", { class: "card-actions" }, buyBtn)
+        !allSoldOut && el("div", { class: "opt-label" }, "Quantity"),
+        !allSoldOut && stepper(() => qtys[p.id], (n) => (qtys[p.id] = n)),
+        el("div", { class: "card-actions stack" }, addBtn, buyBtn)
       )
     );
   }
@@ -146,10 +178,10 @@
   // ---------- checkout ----------
   // "Buy now" opens a popup with a Stripe button and a PayPal button.
   // Each uses the item's stripeLink / paypalLink from products.js.
-  function stripeUrl(p, choice) {
+  function stripeUrl(p, choice, qty) {
     // Stripe Payment Links accept client_reference_id (letters, numbers, - and _),
     // so the chosen size shows on the payment in Edwin's Stripe dashboard.
-    const ref = (p.id + "__" + (choice || "")).replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 200);
+    const ref = (p.id + "__" + (choice || "") + "__x" + (qty || 1)).replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 200);
     const url = new URL(p.stripeLink);
     url.searchParams.set("client_reference_id", ref);
     return url.toString();
@@ -172,12 +204,15 @@
     );
   }
 
-  function orderText(p, choice) {
+  function lineText(p, choice, qty) {
     return (
-      "Hi! I'd like to order: " + fullName(p) +
+      (qty > 1 ? qty + " × " : "") + fullName(p) +
       (choice ? " (" + (p.optionLabel || "Size") + ": " + choice + ")" : "") +
-      (hasPrice(p.price) ? " – " + money(p.price) : "")
+      (hasPrice(p.price) ? " – " + money(p.price * qty) : "")
     );
+  }
+  function orderText(p, choice, qty) {
+    return "Hi! I'd like to order: " + lineText(p, choice, qty);
   }
 
   function copyBtn(text, label) {
@@ -187,10 +222,10 @@
         class: "btn btn-ghost btn-block",
         onclick: async () => {
           try {
-            await navigator.clipboard.writeText(text);
+            await navigator.clipboard.writeText(typeof text === "function" ? text() : text);
             toast("Copied");
           } catch {
-            toast("Couldn't copy. " + text);
+            toast("Couldn't copy. Try again.");
           }
         },
       },
@@ -198,7 +233,8 @@
     );
   }
 
-  function checkout(p, choice) {
+  function checkout(p, choice, qty) {
+    qty = qty || 1;
     const notReady = !p.stripeLink && !p.paypalLink;
     const parts = [
       el(
@@ -207,12 +243,14 @@
         el("strong", {}, fullName(p)),
         choice ? (p.optionLabel || "Size") + ": " + choice : "",
         el("br"),
-        hasPrice(p.price) ? "Total: " + money(p.price) : "Price: ask Edwin"
+        "Quantity: " + qty,
+        el("br"),
+        hasPrice(p.price) ? "Total: " + money(p.price * qty) : "Price: ask Edwin"
       ),
       el(
         "div",
         { class: "stack" },
-        payButton("stripe", p.stripeLink && stripeUrl(p, choice), "Pay with card or Apple Pay"),
+        payButton("stripe", p.stripeLink && stripeUrl(p, choice, qty), "Pay with card or Apple Pay"),
         el("div", { class: "or" }, "or"),
         payButton("paypal", p.paypalLink && paypalUrl(p), el("span", { class: "pp" }, el("b", {}, "Pay"), "Pal"))
       ),
@@ -221,20 +259,139 @@
         { class: "note" },
         notReady
           ? "Online checkout is being set up. For now, DM Edwin on Instagram with your order."
-          : "Secure checkout. Add your shipping address at checkout and Edwin will confirm your order."
+          : "Secure checkout. Set the quantity to " + qty + " at checkout if needed, add your shipping address, and Edwin will confirm your order."
       ),
       el(
         "div",
         { class: "stack" },
         ig && el("a", { class: "btn btn-ghost btn-block", href: igUrl, target: "_blank", rel: "noopener" }, "DM @" + ig + " on Instagram"),
-        notReady && copyBtn(orderText(p, choice), "Copy order details")
+        notReady && copyBtn(orderText(p, choice, qty), "Copy order details")
       ),
     ];
+    openModal("Complete your order", parts);
+  }
+
+  function openModal(title, parts) {
+    $("#modalTitle").textContent = title;
     $("#modalBody").replaceChildren(...parts);
     $("#modal").hidden = false;
   }
 
+  // ---------- cart ----------
+  // Saved in this browser only, so the cart survives a page refresh.
+  const CART_KEY = "eddyscloset-cart";
+  let cart = [];
+  try {
+    cart = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter(
+      (l) => byId[l.id] && !byId[l.id].soldOut && l.qty > 0
+    );
+  } catch {
+    cart = [];
+  }
+  function saveCart() {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    } catch {}
+    const n = cart.reduce((s, l) => s + l.qty, 0);
+    $("#cartCount").textContent = n;
+    $("#cartCount").hidden = n === 0;
+  }
+  function addToCart(id, choice, qty) {
+    const line = cart.find((l) => l.id === id && l.choice === choice);
+    if (line) line.qty = Math.min(MAX_QTY, line.qty + qty);
+    else cart.push({ id, choice, qty });
+    saveCart();
+    toast("Added to cart");
+  }
+  const subtotal = () => cart.reduce((s, l) => s + (byId[l.id].price || 0) * l.qty, 0);
+  const cartText = () =>
+    "Hi! I'd like to order:\n" +
+    cart.map((l) => "• " + lineText(byId[l.id], l.choice, l.qty)).join("\n") +
+    "\nSubtotal: " + money(subtotal());
+
+  function cartCheckout() {
+    // Paying for a mixed cart in one go needs a small checkout helper (not set up yet).
+    if (SHOP.cartCheckoutUrl) {
+      toast("Starting checkout…");
+      return;
+    }
+    toast("Cart checkout is being set up. Use Send order on Instagram for now.");
+  }
+
+  function openCart() {
+    if (!cart.length) {
+      openModal("Your cart", [
+        el("p", { class: "note" }, "Your cart is empty."),
+        el("button", { class: "btn btn-light btn-block", onclick: closeModal }, "Keep shopping"),
+      ]);
+      return;
+    }
+    const lines = cart.map((l, i) => {
+      const p = byId[l.id];
+      const price = el("div", { class: "line-price" }, money((p.price || 0) * l.qty));
+      return el(
+        "div",
+        { class: "line" },
+        el("img", { src: p.images[0], alt: "" }),
+        el(
+          "div",
+          { class: "line-info" },
+          el("strong", {}, p.name),
+          el("span", {}, [p.color, l.choice].filter(Boolean).join(" · ")),
+          el(
+            "div",
+            { class: "line-row" },
+            stepper(
+              () => l.qty,
+              (n) => {
+                l.qty = n;
+                saveCart();
+                price.textContent = money((p.price || 0) * n);
+                $("#subtotal").textContent = money(subtotal());
+              },
+              true
+            ),
+            el(
+              "button",
+              {
+                class: "link-btn",
+                onclick: () => {
+                  cart.splice(i, 1);
+                  saveCart();
+                  openCart();
+                },
+              },
+              "Remove"
+            )
+          )
+        ),
+        price
+      );
+    });
+    openModal("Your cart", [
+      el("div", { class: "lines" }, lines),
+      el("div", { class: "subtotal" }, el("span", {}, "Subtotal"), el("strong", { id: "subtotal" }, money(subtotal()))),
+      el(
+        "div",
+        { class: "stack" },
+        el("button", { class: "btn btn-block pay-stripe", onclick: cartCheckout }, "Pay with card or Apple Pay"),
+        el("div", { class: "or" }, "or"),
+        el("button", { class: "btn btn-block pay-paypal", onclick: cartCheckout }, el("span", { class: "pp" }, el("b", {}, "Pay"), "Pal"))
+      ),
+      el("p", { class: "note" }, "Online cart checkout is being set up. For now, copy your order and send it to Edwin on Instagram."),
+      el(
+        "div",
+        { class: "stack" },
+        copyBtn(cartText, "Copy order"),
+        ig && el("a", { class: "btn btn-ghost btn-block", href: igUrl, target: "_blank", rel: "noopener" }, "Send order on Instagram")
+      ),
+    ]);
+  }
+  $("#cartBtn").addEventListener("click", openCart);
+  saveCart();
+
   function closeModal() {
+    $("#modalTitle").textContent = "";
     $("#modal").hidden = true;
   }
   $(".modal-close").addEventListener("click", closeModal);
