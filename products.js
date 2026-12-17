@@ -28,7 +28,7 @@ window.PRODUCTS = [
     brand: "Essentials",
     name: "Essentials Fear of God Hoodie",
     color: "Black",
-    price: 90, // placeholder
+    price: 60,
     sizes: ["XS", "S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -40,7 +40,7 @@ window.PRODUCTS = [
     brand: "Essentials",
     name: "Essentials Fear of God Hoodie",
     color: "Grey",
-    price: 90, // placeholder
+    price: 60,
     sizes: ["XS", "S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -52,7 +52,7 @@ window.PRODUCTS = [
     brand: "Essentials",
     name: "Fear of God Essentials Relaxed Sweatpants",
     color: "Grey",
-    price: 80, // placeholder
+    price: 60,
     sizes: ["XS", "S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -64,7 +64,7 @@ window.PRODUCTS = [
     brand: "Essentials",
     name: "Fear of God Essentials Relaxed Sweatpants",
     color: "Black",
-    price: 80, // placeholder
+    price: 60,
     sizes: ["XS", "S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -76,7 +76,7 @@ window.PRODUCTS = [
     brand: "Essentials",
     name: "Fear of God Essentials T-Shirt",
     color: "Light Oatmeal",
-    price: 45, // placeholder
+    price: 55,
     sizes: ["XS", "S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -88,7 +88,7 @@ window.PRODUCTS = [
     brand: "Essentials",
     name: "Fear of God Essentials Tee",
     color: "Dark Oatmeal",
-    price: 45, // placeholder
+    price: 55,
     sizes: ["XS", "S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -100,7 +100,7 @@ window.PRODUCTS = [
     brand: "Essentials",
     name: "Fear of God Essentials Sweatshort",
     color: "Dark Oatmeal",
-    price: 60, // placeholder
+    price: 60,
     sizes: ["XS", "S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -114,7 +114,7 @@ window.PRODUCTS = [
     brand: "Alo",
     name: "Alo Yoga Accolade Full Zip Hoodie",
     color: "Black",
-    price: 110, // placeholder
+    price: 90,
     sizes: ["S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -126,7 +126,7 @@ window.PRODUCTS = [
     brand: "Alo",
     name: "Alo Men's Accolade Full Zip Hoodie",
     color: "Grey",
-    price: 110, // placeholder
+    price: 90,
     sizes: ["S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -138,7 +138,7 @@ window.PRODUCTS = [
     brand: "Alo",
     name: "Alo Accolade 1/4 Zip Pullover",
     color: "Black",
-    price: 100, // placeholder
+    price: 80,
     sizes: ["S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -150,7 +150,7 @@ window.PRODUCTS = [
     brand: "Alo",
     name: "Alo Yoga Accolade Straight Leg Trousers",
     color: "Black",
-    price: 95, // placeholder
+    price: 90,
     sizes: ["S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
@@ -162,7 +162,7 @@ window.PRODUCTS = [
     brand: "Alo",
     name: "Alo Yoga Accolade Straight Leg Trousers",
     color: "Grey",
-    price: 95, // placeholder
+    price: 90,
     sizes: ["S", "M", "L"],
     soldOutSizes: [],
     soldOut: false,
