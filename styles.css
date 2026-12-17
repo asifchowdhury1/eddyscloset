@@ -151,6 +151,14 @@ select.scent {
 .steps { color: var(--muted); font-size: 0.88rem; padding-left: 18px; }
 .stack { display: flex; flex-direction: column; gap: 10px; }
 
+.pay-stripe { background: #635bff; border-color: #635bff; color: #fff; }
+.pay-stripe:hover { background: #534bea; }
+.pay-paypal { background: #ffc439; border-color: #ffc439; color: #003087; font-size: 1.05rem; }
+.pay-paypal:hover { background: #f2b52a; }
+.pp { font-style: italic; font-weight: 800; letter-spacing: 0; }
+.pp b { color: #003087; } .pp { color: #009cde; }
+.or { text-align: center; color: var(--muted); font-size: 0.8rem; }
+.note { color: var(--muted); font-size: 0.85rem; margin: 14px 0; }
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #fff; color: #000; padding: 10px 18px; border-radius: 999px; font-weight: 600; z-index: 60; }
 
 @media (max-width: 760px) {

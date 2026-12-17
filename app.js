@@ -2,8 +2,7 @@
   const SHOP = window.SHOP || {};
   const PRODUCTS = window.PRODUCTS || [];
   const ig = SHOP.instagram || "";
-  const igUrl = ig ? "https://instagram.com/" + ig : "#";
-  const igDm = ig ? "https://ig.me/m/" + ig : "#";
+  const igUrl = ig ? "https://www.instagram.com/" + ig + "/" : "#";
 
   // ---------- small helpers ----------
   const $ = (sel) => document.querySelector(sel);
@@ -54,7 +53,7 @@
     const buyBtn = el(
       "button",
       { class: "btn btn-light btn-block", disabled: allSoldOut },
-      allSoldOut ? "Sold out" : p.stripeLink ? "Buy now" : "Order"
+      allSoldOut ? "Sold out" : "Buy now"
     );
 
     let picker;
@@ -145,20 +144,32 @@
   render("all");
 
   // ---------- checkout ----------
-  function checkout(p, choice) {
-    if (p.stripeLink) {
-      // Stripe Payment Links accept client_reference_id (letters, numbers, - and _),
-      // so Edwin sees which item and size was bought in his Stripe dashboard.
-      const ref = (p.id + "__" + (choice || "")).replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 200);
-      const url = new URL(p.stripeLink);
-      url.searchParams.set("client_reference_id", ref);
-      const link = el("a", { href: url.toString(), target: "_blank", rel: "noopener" });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      return;
-    }
-    openFallback(p, choice);
+  // "Buy now" opens a popup with a Stripe button and a PayPal button.
+  // Each uses the item's stripeLink / paypalLink from products.js.
+  function stripeUrl(p, choice) {
+    // Stripe Payment Links accept client_reference_id (letters, numbers, - and _),
+    // so the chosen size shows on the payment in Edwin's Stripe dashboard.
+    const ref = (p.id + "__" + (choice || "")).replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 200);
+    const url = new URL(p.stripeLink);
+    url.searchParams.set("client_reference_id", ref);
+    return url.toString();
+  }
+
+  function paypalUrl(p) {
+    let link = p.paypalLink;
+    // paypal.me links can carry the amount: paypal.me/name/60
+    if (/paypal\.me\/[^/]+\/?$/i.test(link) && hasPrice(p.price)) link = link.replace(/\/?$/, "/" + p.price);
+    return link;
+  }
+
+  function payButton(kind, href, label) {
+    const cls = "btn btn-block pay-" + kind;
+    if (href) return el("a", { class: cls, href, target: "_blank", rel: "noopener" }, label);
+    return el(
+      "button",
+      { class: cls, onclick: () => toast("Checkout isn't connected yet. DM @" + ig + " to order.") },
+      label
+    );
   }
 
   function orderText(p, choice) {
@@ -187,12 +198,9 @@
     );
   }
 
-  function openFallback(p, choice) {
-    const body = $("#modalBody");
-    const text = orderText(p, choice);
-    const parts = [];
-
-    parts.push(
+  function checkout(p, choice) {
+    const notReady = !p.stripeLink && !p.paypalLink;
+    const parts = [
       el(
         "div",
         { class: "summary" },
@@ -200,27 +208,29 @@
         choice ? (p.optionLabel || "Size") + ": " + choice : "",
         el("br"),
         hasPrice(p.price) ? "Total: " + money(p.price) : "Price: ask Edwin"
-      )
-    );
-
-    parts.push(
-      el(
-        "p",
-        { class: "steps", style: "padding-left:0" },
-        "Online checkout is coming soon. For now, send Edwin a DM on Instagram with your order and he'll sort out payment and delivery."
-      )
-    );
-
-    parts.push(
+      ),
       el(
         "div",
         { class: "stack" },
-        ig && el("a", { class: "btn btn-light btn-block", href: igDm, target: "_blank", rel: "noopener" }, "DM @" + ig),
-        copyBtn(text, "Copy order details")
-      )
-    );
-
-    body.replaceChildren(...parts);
+        payButton("stripe", p.stripeLink && stripeUrl(p, choice), "Pay with card or Apple Pay"),
+        el("div", { class: "or" }, "or"),
+        payButton("paypal", p.paypalLink && paypalUrl(p), el("span", { class: "pp" }, el("b", {}, "Pay"), "Pal"))
+      ),
+      el(
+        "p",
+        { class: "note" },
+        notReady
+          ? "Online checkout is being set up. For now, DM Edwin on Instagram with your order."
+          : "Secure checkout. Add your shipping address at checkout and Edwin will confirm your order."
+      ),
+      el(
+        "div",
+        { class: "stack" },
+        ig && el("a", { class: "btn btn-ghost btn-block", href: igUrl, target: "_blank", rel: "noopener" }, "DM @" + ig + " on Instagram"),
+        notReady && copyBtn(orderText(p, choice), "Copy order details")
+      ),
+    ];
+    $("#modalBody").replaceChildren(...parts);
     $("#modal").hidden = false;
   }
 

@@ -5,7 +5,9 @@
    • Mark a whole item sold out:   soldOut: true
    • Mark one size sold out:       soldOutSizes: ["XS", "S"]
    • Add the Stripe link:   stripeLink: "https://buy.stripe.com/xxxx"
-     (until it's added, the button lets shoppers DM Edwin on Instagram)
+   • Add the PayPal link:   paypalLink: "https://www.paypal.com/ncp/payment/xxxx"
+     (or "https://paypal.me/yourname"; the price is added automatically)
+     (while both are "", the checkout buttons show but ask shoppers to DM)
    • Add a new item: copy one { ... } block, change the details,
      and drop its photo in the images/ folder.
    ===================================================================== */
@@ -34,6 +36,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/essentials-hoodie-black.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "essentials-hoodie-grey",
@@ -46,6 +49,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/essentials-hoodie-grey.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "essentials-sweatpants-grey",
@@ -58,6 +62,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/essentials-sweatpants-grey.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "essentials-sweatpants-black",
@@ -70,6 +75,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/essentials-sweatpants-black.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "essentials-tee-light-oatmeal",
@@ -82,6 +88,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/essentials-tee-light-oatmeal.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "essentials-tee-dark-oatmeal",
@@ -94,6 +101,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/essentials-tee-dark-oatmeal.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "essentials-sweatshort-dark-oatmeal",
@@ -106,6 +114,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/essentials-sweatshort-dark-oatmeal.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
 
   // ---------------- ALO ----------------
@@ -120,6 +129,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/alo-full-zip-hoodie-black.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "alo-full-zip-hoodie-grey",
@@ -132,6 +142,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/alo-full-zip-hoodie-grey.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "alo-quarter-zip-black",
@@ -144,6 +155,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/alo-quarter-zip-black.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "alo-trousers-black",
@@ -156,6 +168,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/alo-trousers-black.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
   {
     id: "alo-trousers-grey",
@@ -168,6 +181,7 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/alo-trousers-grey.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
 
   // ---------------- COLOGNES ----------------
@@ -194,5 +208,6 @@ window.PRODUCTS = [
     soldOut: false,
     images: ["images/designer-colognes.jpg"],
     stripeLink: "",
+    paypalLink: "",
   },
 ];
