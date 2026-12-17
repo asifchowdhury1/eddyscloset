@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EddysCloset · Essentials · Alo · Colognes</title>
+  <meta name="claude:search" content="An online clothing store for EddysCloset that sells Fear of God Essentials, Alo and designer men's colognes. Shoppers filter by brand, pick a size or scent, and order with a Buy button. Dark black and silver storefront with product photo cards." />
+  <meta name="description" content="EddysCloset: Fear of God Essentials, Alo and designer men's colognes. Shop smart, shop EddysCloset." />
+  <link rel="icon" href="images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="#" class="brand">EddysCloset</a>
+    <nav class="topnav">
+      <a href="#shop">Shop</a>
+      <a href="#about">About</a>
+      <a id="igTop" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <img src="images/logo.jpg" alt="EddysCloset logo: Essentials, Alo, Colognes" class="hero-img" />
+    <div class="hero-text">
+      <p class="eyebrow" id="tagline"></p>
+      <h1>Shop smart.<br />Shop EddysCloset.</h1>
+      <a href="#shop" class="btn btn-light">Shop now</a>
+    </div>
+  </section>
+
+  <main id="shop" class="shop">
+    <div class="filters" role="tablist" aria-label="Filter by brand">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="Essentials">Essentials</button>
+      <button class="chip" data-filter="Alo">Alo</button>
+      <button class="chip" data-filter="Colognes">Colognes</button>
+    </div>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <section id="about" class="about">
+    <h2>About</h2>
+    <p id="aboutText"></p>
+    <a id="igAbout" class="btn btn-light" target="_blank" rel="noopener"></a>
+  </section>
+
+  <footer class="footer">
+    <p>© <span id="year"></span> EddysCloset · <a id="igFoot" target="_blank" rel="noopener"></a></p>
+  </footer>
+
+  <!-- Checkout modal (used when no Stripe link is set yet) -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" aria-label="Close">×</button>
+      <h3 id="modalTitle">Complete your order</h3>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
